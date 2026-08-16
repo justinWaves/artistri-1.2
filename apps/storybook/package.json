@@ -1,0 +1,41 @@
+{
+  "name": "@artistri/storybook",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Artistrí design system Storybook — canonical demos for @artistri/ui primitives.",
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "lint": "echo 'lint: no-op for storybook app'",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf storybook-static .turbo *.tsbuildinfo node_modules/.vite"
+  },
+  "dependencies": {
+    "@artistri/design-tokens": "workspace:*",
+    "@artistri/product-types": "workspace:*",
+    "@artistri/ui": "workspace:*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@artistri/config": "workspace:*",
+    "@storybook/addon-a11y": "^8.4.7",
+    "@storybook/addon-essentials": "^8.4.7",
+    "@storybook/addon-interactions": "^8.4.7",
+    "@storybook/addon-themes": "^8.4.7",
+    "@storybook/blocks": "^8.4.7",
+    "@storybook/react": "^8.4.7",
+    "@storybook/react-vite": "^8.4.7",
+    "@types/node": "^22.10.6",
+    "@types/react": "^19.0.7",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.1",
+    "storybook": "^8.4.7",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.3",
+    "vite": "^5.4.11"
+  }
+}

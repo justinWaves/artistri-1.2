@@ -1,0 +1,82 @@
+name: Agent ticket
+description: Scoped work item for Cursor Cloud Agents or human implementers
+title: "[WS#] "
+labels:
+  - agent-ready
+  - sprint:creator-pipeline
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for sprint tickets. One issue = one PR.
+        Agents: read `AGENTS.md` + `CLAUDE.md` before starting.
+
+  - type: dropdown
+    id: workstream
+    attributes:
+      label: Workstream
+      options:
+        - WS0 — Ops
+        - WS1 — Media pipeline
+        - WS2 — Invite codes
+        - WS3 — Creator onboarding
+        - WS4 — Admin work review
+        - WS5 — Channel polish
+        - WS6 — E2E QA
+        - Infra — CI / tooling
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this ticket exists and what already exists in the codebase
+      placeholder: Link to docs/briefs/creator-pipeline-sprint.md section…
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checklist — PR is done when every item passes
+      placeholder: |
+        - [ ] …
+        - [ ] Unit tests added/updated for …
+        - [ ] `pnpm typecheck && pnpm lint && pnpm test && pnpm build` green
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Files / areas (guidance)
+      description: Expected touch points — not exhaustive
+      placeholder: apps/web/lib/…, supabase/migrations/…
+
+  - type: textarea
+    id: tests
+    attributes:
+      label: Required tests
+      description: Which logic must have unit test coverage in this PR
+      placeholder: e.g. invite code validator, WorkAdminUpdate schema
+
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: Explicitly forbidden in this ticket
+      placeholder: No Stripe, no video hero, no unrelated refactors…
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: agent
+    attributes:
+      label: Agent instructions
+      options:
+        - label: Safe for Cursor Cloud Agent (@cursor on this issue)
+          required: false
+        - label: Requires human-only (secrets / Vercel dashboard)
+          required: false

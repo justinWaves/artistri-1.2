@@ -1,0 +1,48 @@
+import { Meta } from '@storybook/blocks';
+
+<Meta title="Artistrí / Welcome" />
+
+# Artistrí Design System
+
+> **Human-made culture, collected.**
+
+This is the canonical surface for the Artistrí design system — the
+single place where every primitive in `@artistri/ui` is documented,
+demoed, and verified against light + dark mode.
+
+## What lives here
+
+- **Brand Tokens** — color, typography, radius, shadow, motion.
+- **Primitives** — `Button`, `Input`, `Badge`, `Surface`, `Card`,
+  `Wordmark`, `EmptyState`.
+- **Domain primitives** — `AccountTypeCard`, `WorkCard`,
+  `JourneyCard`.
+
+## How to use
+
+1. Toggle the theme in the toolbar (☀ / 🌙) to verify both modes.
+2. Use the **Controls** panel to play with variants and props.
+3. Use the **Accessibility** addon (a11y tab) to surface
+   contrast / aria violations.
+
+## Source of truth
+
+| Concern | Lives in |
+|---|---|
+| Brand context | `docs/BRAND.md` |
+| Design rules | `docs/DESIGN_SYSTEM.md` |
+| Product doctrine | `docs/PRODUCT_DOCTRINE.md` |
+| Account types | `docs/ACCOUNT_TYPES.md` |
+| Product architecture | `docs/PRODUCT_ARCHITECTURE.md` |
+| Tokens | `packages/design-tokens/` |
+| Components | `packages/ui/` |
+| Storybook config | `apps/storybook/.storybook/` |
+
+## The rule
+
+> No production page should introduce new primitive visual styles
+> that are not represented in `packages/design-tokens` or
+> `packages/ui`.
+
+If you need something this Storybook doesn't show — add it here
+first.

@@ -1,0 +1,14 @@
+---
+description: Vercel production deploy triage — stacked failures (token, author, co-author)
+alwaysApply: true
+---
+
+# Vercel production (artistri-web)
+
+When **`main` does not reach production** or Vercel shows **Blocked / contributing access**, assume **three independent checks**, not one:
+
+1. **Co-authored-by Cursor trailers** — `.githooks/` strip them; stale remote branches with old history can still confuse Hobby/Git UI.
+2. **`VERCEL_TOKEN`** — Without this GitHub Actions secret, `.github/workflows/deploy-vercel-production.yml` exits immediately at `Require VERCEL_TOKEN`; no CLI deploy runs.
+3. **Commit author email on HEAD** — Even token deploys can fail if the pushed commit’s author uses **`@users.noreply.github.com`** or another email Vercel cannot reconcile; this repo pins **`jwmusicco@gmail.com`** via `scripts/install-git-hooks.sh` on `pnpm install`.
+
+Full checklist: `docs/VERCEL_DEPLOY_RUNBOOK.md`.

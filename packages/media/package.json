@@ -1,0 +1,32 @@
+{
+  "name": "@artistri/media",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Server-side media helpers for Artistr\u00ed. Wraps Cloudflare R2 (S3-compatible) for upload intents and signed downloads.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./r2": "./src/r2.ts",
+    "./upload-intents": "./src/upload-intents.ts",
+    "./signed-urls": "./src/signed-urls.ts"
+  },
+  "scripts": {
+    "lint": "echo 'lint: no-op for shared package'",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@artistri/schemas": "workspace:*",
+    "@artistri/types": "workspace:*",
+    "@aws-sdk/client-s3": "^3.726.0",
+    "@aws-sdk/s3-request-presigner": "^3.726.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@artistri/config": "workspace:*",
+    "@types/node": "^22.10.6",
+    "typescript": "^5.7.3"
+  }
+}

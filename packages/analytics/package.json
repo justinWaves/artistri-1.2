@@ -1,0 +1,24 @@
+{
+  "name": "@artistri/analytics",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Server-safe analytics abstraction for Artistr\u00ed. Web app supplies a PostHog adapter at runtime.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./events": "./src/events.ts",
+    "./posthog": "./src/posthog.ts"
+  },
+  "scripts": {
+    "lint": "echo 'lint: no-op for shared package'",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@artistri/config": "workspace:*",
+    "@types/node": "^22.10.6",
+    "typescript": "^5.7.3"
+  }
+}

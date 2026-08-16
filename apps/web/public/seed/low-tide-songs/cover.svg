@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Artistr�  placeholder hero image for the `low-tide-songs` seed work.
+
+  Hand-authored SVG so a Channel Stage prototype renders end-to-end
+  without a separate binary commit. Replace with a real album cover
+  (JPG/PNG/WebP) once Mara's actual artwork lands; the seed.sql
+  `hero_media_url` reference will pick up the new file at the same
+  path.
+
+  Visual language: low-tide horizon, dim coastal palette, slow light.
+  Square (1:1) so the placeholder reads cleanly on both the desktop
+  rounded screen (centered with ambient blur fill) and the mobile
+  full-bleed presentation.
+-->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="1200"
+  height="1200"
+  viewBox="0 0 1200 1200"
+  role="img"
+  aria-label="Low Tide Songs  placeholder cover"
+>
+  <defs>
+    <!-- Sky � horizon � water gradient (Suffolk coast at low light) -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#0E1116" />
+      <stop offset="38%" stop-color="#1B232C" />
+      <stop offset="55%" stop-color="#2A3744" />
+      <stop offset="62%" stop-color="#4B5963" />
+      <stop offset="68%" stop-color="#324250" />
+      <stop offset="100%" stop-color="#0F1318" />
+    </linearGradient>
+    <!-- Warm horizon flare (the foghorn three miles off) -->
+    <radialGradient id="horizon" cx="0.62" cy="0.62" r="0.42">
+      <stop offset="0%"  stop-color="#E0AE74" stop-opacity="0.65" />
+      <stop offset="35%" stop-color="#B57342" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#0F1318" stop-opacity="0" />
+    </radialGradient>
+    <!-- Faint film grain -->
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" />
+      <feColorMatrix type="matrix"
+        values="0 0 0 0 0.05
+                0 0 0 0 0.05
+                0 0 0 0 0.06
+                0 0 0 0.06 0" />
+      <feComposite in2="SourceGraphic" operator="in" />
+    </filter>
+  </defs>
+
+  <!-- Base sky -->
+  <rect width="1200" height="1200" fill="url(#sky)" />
+
+  <!-- Soft horizon glow -->
+  <rect width="1200" height="1200" fill="url(#horizon)" />
+
+  <!-- Thin horizon line -->
+  <line x1="0" y1="744" x2="1200" y2="744" stroke="#7A8590" stroke-width="0.7" stroke-opacity="0.5" />
+
+  <!-- Tide reflections (low, lateral, ambient) -->
+  <g opacity="0.55" stroke="#A6B0BA" stroke-width="0.6">
+    <line x1="0"   y1="820"  x2="1200" y2="820"  stroke-opacity="0.20" />
+    <line x1="0"   y1="868"  x2="1200" y2="868"  stroke-opacity="0.14" />
+    <line x1="0"   y1="912"  x2="1200" y2="912"  stroke-opacity="0.10" />
+    <line x1="0"   y1="958"  x2="1200" y2="958"  stroke-opacity="0.08" />
+    <line x1="0"   y1="1004" x2="1200" y2="1004" stroke-opacity="0.06" />
+  </g>
+
+  <!-- Distant gulls  small triangles, restrained -->
+  <g fill="#C9D2DC" opacity="0.55">
+    <path d="M 312 612 q 7 -10 14 0 q -7 4 -14 0 z" />
+    <path d="M 348 596 q 5 -8 10 0 q -5 3 -10 0 z" />
+    <path d="M 940 644 q 6 -9 12 0 q -6 4 -12 0 z" />
+  </g>
+
+  <!-- Title set in display serif. Editorial restraint  the cover
+       is the work, not branding. -->
+  <g font-family="'Cormorant Garamond','Cormorant',Georgia,serif" fill="#F0E8DA">
+    <text x="80" y="172" font-size="34" letter-spacing="9" opacity="0.7">
+      MARA OKAFOR
+    </text>
+    <text x="80" y="296" font-size="92" font-weight="500">
+      Low Tide
+    </text>
+    <text x="80" y="380" font-size="92" font-weight="500" font-style="italic">
+      Songs
+    </text>
+  </g>
+
+  <!-- Grain overlay -->
+  <rect width="1200" height="1200" filter="url(#grain)" opacity="0.85" />
+
+  <!-- Soft inner vignette -->
+  <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.7">
+    <stop offset="65%" stop-color="#000" stop-opacity="0" />
+    <stop offset="100%" stop-color="#000" stop-opacity="0.45" />
+  </radialGradient>
+  <rect width="1200" height="1200" fill="url(#vignette)" />
+</svg>

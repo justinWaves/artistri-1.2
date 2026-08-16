@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# Runs before the editor / final message; strips Cursor trailers early too.
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec sh "$ROOT/scripts/strip-cursor-coauthor-trailers.sh" "$1"

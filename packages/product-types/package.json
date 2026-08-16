@@ -1,0 +1,29 @@
+{
+  "name": "@artistri/product-types",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Forward-looking TypeScript types for Artistrí product objects (Account, Work, Journey, Commerce, Venue). Decoupled from the live database schema during Milestone 3.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./accounts": "./src/accounts.ts",
+    "./works": "./src/works.ts",
+    "./journeys": "./src/journeys.ts",
+    "./commerce": "./src/commerce.ts",
+    "./venues": "./src/venues.ts",
+    "./content-verticals": "./src/content-verticals.ts",
+    "./channel-filters": "./src/channel-filters.ts"
+  },
+  "scripts": {
+    "lint": "echo 'lint: no-op for shared package'",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo *.tsbuildinfo"
+  },
+  "devDependencies": {
+    "@artistri/config": "workspace:*",
+    "@types/node": "^22.10.6",
+    "typescript": "^5.7.3"
+  }
+}

@@ -1,0 +1,1350 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Artistrí — global styles.
+ *
+ * Theme tokens live as HSL channels (e.g. "40 25% 96%") so they compose
+ * with Tailwind's alpha modifier syntax (`bg-background/80`). Light is the
+ * editorial museum-ivory aesthetic; dark is the cinematic gallery-opening
+ * aesthetic. Both share the same warm undertone — dark mode is intentional,
+ * not inverted.
+ *
+ * The primary accent is Ember Coral (`--ember`). The legacy `--accent` /
+ * `--brand-red` (#CA0013 / #FF3045) variables are retained for marketing
+ * surfaces that haven't migrated yet. Bronze + verdigris remain as
+ * supporting legacy accents.
+ *
+ * Backgrounds follow the Atmospheric Background Standard
+ * (`docs/DESIGN_SYSTEM.md`). The site-wide ambient layer is painted by
+ * `body::before` from `--gradient-atmosphere-{light,dark}`; surfaces use
+ * the `.bg-artistri-{page,atmosphere,auth,surface,media-overlay}`
+ * utilities below.
+ */
+
+@layer base {
+  :root {
+    /*
+     * CANONICAL BRAND FOUNDATIONS (Milestone 3+)
+     *
+     * These are the brand book's raw palette emitted as HSL channels
+     * for Tailwind's alpha-modifier syntax. New components must
+     * reach for these (or the role tokens below) — never the
+     * legacy `--accent` / `--brand-red` values further down.
+     */
+    --color-ink:           255 18% 5%;       /* #0A090D */
+    --color-paper:         40 50% 98%;       /* #FFFDF9 */
+    --color-canvas:        34 25% 93%;       /* #F3EEE8 */
+    --color-parchment:     32 22% 88%;       /* #E9E1D8 */
+    --color-border-clay:   30 13% 71%;       /* #BEB6AE */
+    --color-stone:         30 4% 42%;        /* #6E6A66 */
+    --color-ember:         356 87% 65%;      /* #F35A62 */
+    --color-violet:        252 88% 66%;      /* #7B57F6 */
+    --color-mint:          155 56% 73%;      /* #8FE3C3 */
+    --color-deep-plum:     263 17% 23%;      /* #3A3146 */
+    --color-night-surface: 263 14% 9%;       /* #17141B */
+    --color-forest-shadow: 170 20% 14%;      /* #1D2B28 */
+
+    /*
+     * CANONICAL ROLE TOKENS — light theme.
+     * Components consume these (`bg-paper`, `text-ember`, etc.).
+     * Dark theme remaps the same names below.
+     */
+    --paper:             40 50% 98%;
+    /*
+     * Flat Surface Model (2026-07): `--canvas` and `--page` both
+     * resolve to `--background`. The former two-tone shell frame
+     * (a lighter page surface floating inside a darker canvas
+     * frame) produced a visible seam, most jarring in dark mode.
+     * There is now exactly ONE environment color per theme —
+     * hierarchy comes from `--card` + 1px borders (the admin-desk
+     * model), never from stacked background tints. The tokens are
+     * kept as aliases so existing `bg-canvas` / `bg-page` call
+     * sites stay valid.
+     */
+    --canvas:            var(--background);
+    --page:              var(--background);
+    /*
+     * `--paper-foreground` is the text color paired with `--paper`.
+     * Because paper stays cream in BOTH themes (the callout
+     * contract), its text color also stays the same warm dark ink
+     * in both themes. Use `text-paper-foreground` whenever you
+     * place text directly on a `bg-paper` surface (dropdown panels,
+     * floating callouts, etc.) so the contrast holds in dark mode.
+     */
+    --paper-foreground:  24 15% 8%;
+    --parchment:         32 22% 88%;
+    --surface:           34 25% 93%;
+    --surface-soft:      32 22% 88%;
+    --ink:               255 18% 5%;
+    --stone:             30 4% 42%;
+    --border-clay:       30 13% 71%;
+
+    /*
+     * ATMOSPHERIC BACKGROUND STANDARD — canonical gradients.
+     *
+     * The site-wide ambient layer (`--gradient-atmosphere-*`) is
+     * painted by `body::before` so every page inherits the same
+     * mood. Component surfaces consume these via the
+     * `.bg-artistri-{page,atmosphere,auth,surface}` utility classes
+     * (or `bg-[image:var(--gradient-*-light)]` ad-hoc).
+     *
+     *   page          paper → canvas wash (soft page baseline)
+     *   atmosphere    page wash + ember (lower-left) + mint
+     *                 (upper-right) blooms — site-wide ambient
+     *   auth          quieter ember-only atmosphere for sign-in
+     *   surface       interior card / brand-panel wash
+     *   media-overlay scrim used to dissolve imagery into surfaces
+     */
+    --gradient-page-light:
+      linear-gradient(180deg, hsl(var(--paper)) 0%, hsl(var(--canvas)) 100%);
+
+    --gradient-atmosphere-light:
+      radial-gradient(circle at 18% 82%, hsl(var(--ember) / 0.10) 0%, transparent 38%),
+      radial-gradient(circle at 82% 18%, hsl(var(--mint) / 0.08) 0%, transparent 42%),
+      radial-gradient(ellipse 90% 60% at 50% 0%, hsl(var(--background-elev)) 0%, hsl(var(--background)) 60%);
+
+    /*
+     * Auth gateway atmosphere — "gallery paper, sun from the left"
+     * (2026-05-14).
+     *
+     * Two whisper-soft washes paint over the warm paper base:
+     *
+     *   - Lower-left: brand-rose at 0.08 alpha, large ellipse with a
+     *     long falloff (transparent at 60%). The earlier pass used
+     *     ember at 0.09 which read as a hotter red bloom on the new
+     *     warmer paper; brand-rose is closer to the wax-paper /
+     *     dried-rose tone we want on a gallery wall.
+     *   - Upper-right: mint at 0.05 alpha, the cool counter-point.
+     *     Tightened the position so the haze hugs the corner rather
+     *     than drifting back toward centre.
+     *
+     * Both stops fade fully to transparent before the centre of the
+     * page so the form region sits on a clean warm-paper canvas —
+     * the user spec was explicit that the page must NOT read as
+     * "obvious blobs" or "noisy texture". On the gateway shell the
+     * linear-gradient floor provides a subtle top→bottom paper wash.
+     */
+    --gradient-auth-light:
+      radial-gradient(ellipse 80% 60% at 8% 96%, hsl(var(--brand-rose) / 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 65% 50% at 92% 6%, hsl(var(--mint) / 0.06) 0%, transparent 55%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 100%);
+
+    --gradient-surface-light:
+      linear-gradient(180deg, hsl(var(--canvas)) 0%, hsl(var(--parchment)) 100%);
+
+    --gradient-media-overlay-light:
+      linear-gradient(180deg, hsl(var(--paper) / 0.20) 0%, hsl(var(--paper) / 0.70) 50%, hsl(var(--canvas)) 100%);
+
+    /* Canonical accents — restraint required */
+    --ember:             356 87% 65%;
+    --ember-foreground:  40 50% 98%;
+    --violet:            252 88% 66%;
+    --violet-foreground: 40 50% 98%;
+    --mint:              155 56% 73%;
+    --mint-foreground:   255 18% 5%;
+
+    /* Discovery + success aliases (semantic) */
+    --discovery:         252 88% 66%;
+    --discovery-foreground: 40 50% 98%;
+
+    /* Dark depth (kept available in light for atmospheric layers) */
+    --deep-plum:         263 17% 23%;
+    --night-surface:     263 14% 9%;
+    --forest-shadow:     170 20% 14%;
+
+    /*
+     * Channel Stage — CRT TV chassis ("real TV" model, 2026-07).
+     * The chassis + rim + recess theme with the room; the glass
+     * (`--tv-glass-base`) stays dark glass in BOTH themes because a
+     * physical screen is dark glass. Light theme = warm cream/clay
+     * plastic like a vintage set. Consumed by `<ChannelBezel>`.
+     */
+    --tv-chassis:        32 20% 80%;   /* warm clay/cream plastic body */
+    --tv-chassis-rim:    40 45% 96%;   /* lit top-left bevel highlight */
+    --tv-chassis-shadow: 28 18% 42%;   /* warm recess / bottom-right shadow */
+    --tv-glass-base:     26 12% 9%;    /* dark warm glass behind media */
+
+    /* Canonical primary action token (ink-on-paper). */
+    --primary:           255 18% 5%;
+    --primary-foreground: 40 50% 98%;
+
+    /* ---------------------------------------------------------------
+     * Existing app tokens (red-led system, retained as the active
+     * theme until pages migrate to the canonical roles above).
+     * ------------------------------------------------------------- */
+
+    /*
+     * Surfaces — light theme is now "warm gallery paper" (2026-05-14).
+     *
+     * The previous values landed at `40 25% 96%` / `40 20% 93%`, which
+     * read as plain off-white SaaS paper on the auth gateway and made
+     * the page feel washed-out next to the strong dark-mode brand
+     * expression. The new values shift one tick warmer in hue and one
+     * tick darker in lightness so the page reads as a deliberate,
+     * sun-lit gallery wall — close to #F6F0E8 / #ECE3D2 — while
+     * keeping the page bright enough to feel premium, not muddy.
+     *
+     * Token deltas:
+     *   --background       40 25% 96% → 38 30% 94%   (#F6F0E8)
+     *   --background-soft  40 20% 93% → 38 24% 91%   (#EFE7DA)
+     *   --background-elev  40 30% 99% → 38 30% 97%   (#FAF4EA)
+     *   --card             40 30% 98% → 38 32% 97%   (#FAF4EA)
+     *
+     * Borders also pick up a hair of additional contrast so divider
+     * lines stop disappearing on the warmer paper.
+     */
+    --background:        38 30% 94%;
+    --background-soft:   38 24% 91%;
+    --background-elev:   38 30% 97%;
+    --foreground:        24 15% 8%;
+    --foreground-soft:   24 12% 28%;
+
+    --muted:             32 12% 50%;
+    --muted-foreground:  32 10% 38%;
+
+    --border:            34 22% 78%;
+    --border-strong:     34 20% 64%;
+
+    --card:              38 32% 97%;
+    --card-foreground:   24 15% 8%;
+
+    /*
+     * LEGACY ACCENT — the previous red-led brand (#CA0013).
+     * Existing pages (root login, marketing) consume `--accent` and
+     * `--brand-red`. New components must use `--ember` instead.
+     * These names are retained until those pages migrate.
+     */
+    --accent:            355 100% 40%;
+    --accent-foreground: 18 100% 97%;
+    --accent-muted:      5 60% 90%;
+
+    --brand-red:         355 100% 40%;       /* legacy #CA0013 */
+    --brand-red-deep:    355 100% 24%;       /* legacy #7A000B */
+    --brand-rose:        356 74% 64%;        /* legacy #E85D67 */
+    --brand-blush:       5 60% 90%;          /* legacy #F5D7D4 */
+    --brand-oxblood:     355 84% 13%;        /* legacy #3A0509 */
+
+    /* Supporting accents */
+    --bronze:            32 55% 48%;
+    --bronze-soft:       32 45% 92%;
+    --verdigris:         172 38% 38%;
+    --verdigris-soft:    172 25% 90%;
+
+    /* Signals — destructive intentionally darker than brand red so error
+       states still read as error and not as a brand moment. */
+    --destructive:       2 70% 38%;
+    --destructive-soft:  2 45% 95%;
+    --success:           150 35% 35%;
+    --warn:              28 70% 42%;
+
+    --ring:              355 100% 40%;
+
+    /* Logo gradient — five-color palette for the mask-based
+       animated wordmark.
+
+       Composition: a warm-led base (c1 → c2 → c3 → c1) carries
+       the brand identity; orbs of c2/c3/c4/c5 drift through it.
+       c5 (mint) is intentionally smaller and lower-opacity than
+       the others — a rare cool counter-glint, not part of the
+       warm identity.
+
+       Light theme: deep ink → brand-red-deep (#CA0013-leaning) →
+       brand red → violet shadow → deep mint. All read as
+       dark-on-paper on a cream background.
+
+       2026-05-14 tune: the previous light-mode shimmer stops were
+       muddy on the warmer gallery-paper background — the ember
+       passes browned out into a "rust" tone and the mint pass
+       barely registered. New values deepen the oxblood base,
+       clean up the mint, and tighten the violet so it reads as a
+       cool grace note instead of a smear:
+
+         c2 ember deep   355 90% 30% → 355 92% 26%  (deeper oxblood)
+         c3 brand red    355 100% 38% → 355 95% 34% (cleaner red)
+         c4 violet       252 80% 32% → 258 72% 36%  (lifted, less muddy)
+         c5 mint deep    170 50% 30% → 168 58% 28%  (cleaner, saturated)
+    */
+    --shimmer-c1:        24 18%  8%;       /* ink — calm baseline */
+    --shimmer-c2:        355 92% 26%;      /* oxblood — deep ember anchor */
+    --shimmer-c3:        355 95% 34%;      /* brand red — peak warmth */
+    --shimmer-c4:        258 72% 36%;      /* violet — controlled cool grace note */
+    --shimmer-c5:        168 58% 28%;      /* deep mint — confident green pass */
+    /* Backward-compat aliases for any callers still reading the old
+       variable names. New CSS should reference --shimmer-c1..c5. */
+    --shimmer-base:      var(--shimmer-c1);
+    --shimmer-warm:      var(--shimmer-c2);
+    --shimmer-accent:    var(--shimmer-c3);
+
+    /* Type scale + radii (constants across themes) */
+    --radius-sm:         4px;
+    --radius-md:         8px;
+    --radius-lg:         14px;
+    --radius-xl:         24px;
+    --radius-card:       28px;       /* canonical premium card radius */
+    --radius-pill:       999px;
+
+    /* Canonical shadows. `--shadow-soft` is the brand book workhorse;
+       glows are reserved for paid (ember) / discovery (violet) moments. */
+    --shadow-soft:       0 24px 80px rgba(10, 9, 13, 0.10);
+    --shadow-elevated:   0 2px 4px hsl(var(--foreground) / 0.08), 0 24px 60px -16px hsl(var(--foreground) / 0.24);
+    --shadow-glow-ember: 0 24px 60px -20px hsl(var(--ember) / 0.45), 0 4px 16px -4px hsl(var(--ember) / 0.20);
+    --shadow-glow-violet: 0 24px 60px -20px hsl(var(--violet) / 0.45), 0 4px 16px -4px hsl(var(--violet) / 0.20);
+
+    /* Retired: --font-seasons / --font-display. The single-voice system
+       (2026-07) runs everything on Inter (`--font-sans`); the Tailwind
+       `display` / `seasons` families alias the sans stack directly. */
+
+    /*
+     * Skeleton loading tokens — light theme.
+     * Warm paper bones with a brighter cream sheen sweeping across.
+     * The shimmer animation is defined as the `.skeleton-shimmer`
+     * utility further down in this file (@layer components).
+     */
+    --skeleton-base:     40 25% 91%;     /* warm paper bone */
+    --skeleton-shimmer:  40 50% 99%;     /* bright cream sheen */
+    --skeleton-border:   30 8%  86%;     /* warm hairline */
+
+    color-scheme: light;
+  }
+
+  .dark {
+    /*
+     * CANONICAL ROLE TOKENS — dark theme remap.
+     * Foundations (`--color-*`) keep their fixed brand hex values.
+     * Roles (`--paper`, `--surface`, `--ember`, etc.) remap so
+     * components stay theme-agnostic.
+     *
+     * App Shell Refinement, 2026-06: Warm Near-Black System
+     *   `--canvas` / `--page` / `--parchment` / `--surface` are
+     *   re-keyed to the warm coffee-bean black family (hue 24)
+     *   that already anchors `--background` / `--background-soft`
+     *   / `--background-elev`. The previous 263-hue plum undertone
+     *   leaked a generic SaaS-dashboard feel into the app chrome.
+     *   The dark mode now reads cinematic ink + ember + forest
+     *   instead of purple wash. Ember, mint, and violet remain
+     *   accent energy only — they should never paint the
+     *   environment.
+     *
+     *   Target hexes (approximate):
+     *     canvas    ≈ #100E0C  (24 12% 6%)
+     *     parchment ≈ #0A0807  (24 12% 5%)
+     *     page      ≈ #181613  (24 12% 9%)
+     *     surface   ≈ #1F1A16  (24 12% 11%)
+     *
+     *   Forest Shadow stays as `--surface-soft` for organic depth.
+     */
+    --paper:             40 30% 92%;        /* paper-on-dark callouts */
+    /*
+     * Flat Surface Model (2026-07): one warm near-black environment
+     * color. `--canvas` / `--page` alias `--background`; the old
+     * 6%-frame-vs-9%-page two-tone is retired (it read as a lighter
+     * gray panel floating on the shell). Cards (`--card`, 11%) +
+     * hairline borders carry all hierarchy.
+     */
+    --canvas:            var(--background);
+    --parchment:         24 12% 5%;
+    --surface:           24 12% 11%;
+    --page:              var(--background);
+    /*
+     * `--paper-foreground` stays the same warm dark ink as light
+     * mode because `--paper` ALSO stays cream in dark mode (the
+     * callout contract). Without this token, text inside paper
+     * panels reuses `--foreground` (which IS theme-aware) and
+     * becomes light-on-light cream in dark mode.
+     */
+    --paper-foreground:  24 15% 8%;
+    --surface-soft:      170 20% 14%;       /* Forest Shadow tertiary */
+    --ink:               40 50% 96%;
+    --stone:             30 8% 60%;
+    --border-clay:       30 8% 32%;
+
+    --ember:             356 90% 70%;
+    --ember-foreground:  263 14% 9%;
+    --violet:            252 90% 72%;
+    --violet-foreground: 263 14% 9%;
+    --mint:              155 60% 76%;
+    --mint-foreground:   263 14% 9%;
+
+    --discovery:         252 90% 72%;
+    --discovery-foreground: 263 14% 9%;
+
+    --primary:           40 50% 96%;
+    --primary-foreground: 263 14% 9%;
+
+    /* Dark depth (same hex foundations, restated for clarity) */
+    --deep-plum:         263 17% 23%;
+    --night-surface:     263 14% 9%;
+    --forest-shadow:     170 20% 14%;
+
+    /*
+     * Channel Stage — CRT TV chassis, dark theme remap. Warm
+     * near-black (hue 24 family — NO violet/blue drift at low
+     * lightness, the failure mode that retired the old bezel). The
+     * glass stays dark glass, same intent as light mode.
+     */
+    --tv-chassis:        24 12% 13%;   /* warm near-black chassis body */
+    --tv-chassis-rim:    36 20% 26%;   /* subtle warm lit bevel edge */
+    --tv-chassis-shadow: 24 30% 2%;    /* deep near-black recess */
+    --tv-glass-base:     24 14% 4%;    /* dark warm glass behind media */
+
+    /* ---------------------------------------------------------------
+     * Existing app tokens (red-led system, dark theme).
+     * ------------------------------------------------------------- */
+    --background:        24 12% 6%;
+    --background-soft:   24 10% 9%;
+    --background-elev:   24 12% 11%;
+    --foreground:        40 25% 94%;
+    --foreground-soft:   40 18% 78%;
+
+    --muted:             32 8% 60%;
+    --muted-foreground:  32 8% 65%;
+
+    --border:            40 12% 22%;
+    --border-strong:     40 12% 32%;
+
+    --card:              24 12% 11%;
+    --card-foreground:   40 25% 94%;
+
+    /*
+     * Atmospheric gradients — dark theme overrides. Same structure
+     * as :root above; ember is the warmth anchor (lower-left),
+     * Forest Shadow is the organic counterweight (upper-right),
+     * and Deep Plum may sit in the mid-frame at low alpha as a
+     * depth foundation only — never the dominant wash.
+     */
+    --gradient-page-dark:
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 100%);
+
+    --gradient-atmosphere-dark:
+      radial-gradient(circle at 18% 82%, hsl(var(--ember) / 0.16) 0%, transparent 34%),
+      radial-gradient(circle at 82% 18%, hsl(var(--forest-shadow) / 0.26) 0%, transparent 38%),
+      radial-gradient(circle at 68% 60%, hsl(var(--deep-plum) / 0.10) 0%, transparent 36%),
+      linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 44%, hsl(var(--background)) 100%);
+
+    --gradient-auth-dark:
+      radial-gradient(ellipse 70% 55% at 14% 92%, hsl(var(--ember) / 0.18) 0%, transparent 55%),
+      radial-gradient(circle at 82% 18%, hsl(var(--forest-shadow) / 0.16) 0%, transparent 42%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 100%);
+
+    --gradient-surface-dark:
+      linear-gradient(180deg, hsl(var(--surface)) 0%, hsl(var(--surface-soft) / 0.6) 100%);
+
+    --gradient-media-overlay-dark:
+      linear-gradient(180deg, hsl(var(--ink) / 0.15) 0%, hsl(var(--ink) / 0.40) 50%, hsl(var(--background)) 100%);
+
+    /* Brand red in dark — luminous, never neon (#FF3045) */
+    --accent:            355 100% 59%;
+    --accent-foreground: 24 15% 8%;
+    --accent-muted:      354 55% 15%;
+
+    --brand-red:         355 100% 59%;       /* #FF3045 */
+    --brand-red-deep:    355 100% 40%;       /* #CA0013 */
+    --brand-rose:        355 100% 73%;       /* #FF7580 */
+    --brand-blush:       354 55% 15%;        /* #3A1115 */
+    --brand-oxblood:     355 81% 7%;         /* #210407 */
+
+    --bronze:            32 55% 62%;
+    --bronze-soft:       32 30% 18%;
+    --verdigris:         172 50% 58%;
+    --verdigris-soft:    172 25% 16%;
+
+    --destructive:       2 65% 62%;
+    --destructive-soft:  2 30% 18%;
+    --success:           150 40% 55%;
+    --warn:              28 75% 60%;
+
+    --ring:              355 100% 59%;
+
+    /* Logo gradient in dark mode — warm ivory baseline → coral →
+       brand red → violet glint → mint signal. Mint sits at lower
+       alpha + smaller radius than the warm trio so it reads as a
+       rare cool flash rather than a wash. */
+    --shimmer-c1:        40 30% 92%;       /* warm ivory — baseline */
+    --shimmer-c2:        9 95% 72%;        /* coral */
+    --shimmer-c3:        355 100% 64%;     /* ember bright (brand red) */
+    --shimmer-c4:        252 95% 78%;      /* violet glint */
+    --shimmer-c5:        155 72% 82%;      /* mint signal — boosted sat/light for dark mode visibility */
+    --shimmer-base:      var(--shimmer-c1);
+    --shimmer-warm:      var(--shimmer-c2);
+    --shimmer-accent:    var(--shimmer-c3);
+
+    /*
+     * Skeleton loading tokens — dark theme.
+     * Warm dark espresso bones with a clay/brown sheen — never the
+     * cold gray skeletons of vanilla Tailwind. The base sits a few
+     * shades above `--surface` so the skeleton reads as content
+     * placeholder, not page background.
+     */
+    --skeleton-base:     263 6%  19%;    /* warm dark espresso */
+    --skeleton-shimmer:  30  16% 32%;    /* lifted warm clay sheen */
+    --skeleton-border:   30  8%  24%;    /* warm hairline */
+
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /*
+     * Disable rubber-band / elastic overscroll across the site.
+     *
+     * iOS Safari otherwise lets the user drag the page beyond its
+     * content edges, revealing the body background as a dark band
+     * (most visible below the footer on gateway-style pages where
+     * the content already fits the viewport). The result reads as
+     * "is this still loading?" rather than as a premium app entry.
+     *
+     * `overscroll-behavior: none` keeps legitimate scrolling intact
+     * on long pages (`/about`, `/terms`, `/privacy`, admin tables)
+     * — it only suppresses the elastic bounce at the document
+     * edges and prevents scroll-chaining out of nested containers.
+     * Applied to both `html` and `body` because iOS Safari 16+
+     * checks both elements depending on which one owns the
+     * viewport scroll.
+     *
+     * The root gateway (`AuthGateway`) goes further with
+     * `position: fixed` because it must never scroll at all and
+     * needs to survive even the brief pre-overscroll-behavior
+     * touch state.
+     */
+    overscroll-behavior: none;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11', 'ss01';
+    overscroll-behavior: none;
+  }
+
+  /*
+   * Atmospheric gradients are SCOPED, not site-wide (2026-07).
+   *
+   * The former unconditional `body::before` ambient layer painted
+   * ember/mint radial blooms under every page, including the app
+   * shell and admin desk, which undermined the flat-surface model.
+   * The layer still exists — same viewport-fixed rendering, which
+   * keeps the gradients from stretching on tall scrolling pages —
+   * but it now activates only when the page opts in by rendering
+   * `data-atmosphere` on its layout wrapper:
+   *
+   *   data-atmosphere="ambient" → marketing surfaces
+   *                               (ember + mint blooms)
+   *   data-atmosphere="auth"    → auth/gateway surfaces
+   *                               (quieter ember-only wash)
+   *
+   * Product surfaces (app shell, admin, channel) render neither and
+   * sit on the flat `--background` token. Viewport-locked shells
+   * (the root gateway) may still paint `.bg-artistri-auth` directly.
+   */
+  body:has([data-atmosphere='ambient'])::before,
+  body:has([data-atmosphere='auth'])::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  body:has([data-atmosphere='ambient'])::before {
+    background-image: var(--gradient-atmosphere-light);
+  }
+  .dark body:has([data-atmosphere='ambient'])::before {
+    background-image: var(--gradient-atmosphere-dark);
+  }
+
+  body:has([data-atmosphere='auth'])::before {
+    background-image: var(--gradient-auth-light);
+  }
+  .dark body:has([data-atmosphere='auth'])::before {
+    background-image: var(--gradient-auth-dark);
+  }
+
+  ::selection {
+    background-color: hsl(var(--accent) / 0.24);
+    color: hsl(var(--accent-foreground));
+  }
+
+  /*
+   * Single-voice heading system (2026-07). Headings are Inter at
+   * semibold with tight tracking — the "product register" the admin
+   * desk established, now the app-wide default. Display character
+   * comes from weight + tracking, not from a second typeface.
+   */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-sans font-semibold tracking-display text-foreground;
+    font-feature-settings: 'kern', 'ss01', 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  *:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  /* Respect reduced motion universally. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page containers — keep editorial breathing room. */
+  .container-page {
+    @apply mx-auto w-full max-w-page px-5 md:px-8 lg:px-12;
+  }
+  .container-reading {
+    @apply mx-auto w-full max-w-reading px-5;
+  }
+
+  .editorial-rule {
+    height: 1px;
+    width: 100%;
+    background: linear-gradient(90deg, transparent 0%, hsl(var(--border-strong) / 0.6) 50%, transparent 100%);
+  }
+
+  /*
+   * ATMOSPHERIC BACKGROUND STANDARD — canonical utilities.
+   *
+   * Every page-level surface should reach for one of these. Each
+   * resolves to the right gradient in light + dark via the
+   * `--gradient-*-light` / `--gradient-*-dark` CSS variables.
+   *
+   *   .bg-artistri-page          paper → canvas wash
+   *   .bg-artistri-atmosphere    page wash + ember + forest blooms
+   *                              (the same recipe `body::before`
+   *                               paints; reach for it on isolated
+   *                               panels that don't sit over the
+   *                               body backdrop)
+   *   .bg-artistri-auth          quieter ember-only auth surface
+   *   .bg-artistri-surface       interior card / brand-panel wash
+   *   .bg-artistri-media-overlay vertical scrim used to dissolve
+   *                              imagery into the page surface
+   *
+   * Rule: no page introduces a new background gradient outside this
+   * system. Add a token, then a utility, before adding a one-off.
+   */
+  .bg-artistri-page {
+    background-image: var(--gradient-page-light);
+  }
+  .dark .bg-artistri-page {
+    background-image: var(--gradient-page-dark);
+  }
+
+  .bg-artistri-atmosphere {
+    background-image: var(--gradient-atmosphere-light);
+  }
+  .dark .bg-artistri-atmosphere {
+    background-image: var(--gradient-atmosphere-dark);
+  }
+
+  .bg-artistri-auth {
+    background-image: var(--gradient-auth-light);
+  }
+  .dark .bg-artistri-auth {
+    background-image: var(--gradient-auth-dark);
+  }
+
+  .bg-artistri-surface {
+    background-image: var(--gradient-surface-light);
+  }
+  .dark .bg-artistri-surface {
+    background-image: var(--gradient-surface-dark);
+  }
+
+  .bg-artistri-media-overlay {
+    background-image: var(--gradient-media-overlay-light);
+  }
+  .dark .bg-artistri-media-overlay {
+    background-image: var(--gradient-media-overlay-dark);
+  }
+
+  /*
+   * Legacy gradient utilities — retained for marketing pages
+   * (`/welcome`, `/apply/curator`, `/apply/venue`) that still
+   * compose the older red-led atmospheres. NEW surfaces must
+   * reach for `.bg-artistri-*` instead. These will be retired
+   * once the marketing pages migrate.
+   *
+   *   bg-red-glow   centered red bloom (workhorse hero glow)
+   *   bg-rose-smoke smoky red + blush atmosphere (hero / feature card)
+   *   bg-hero-aura  full-bleed cinematic red → rose → oxblood blend
+   *   bg-card-sheen subtle diagonal sheen for premium cards
+   *   bg-aurora-soft gentle red+mint ambient (long sections)
+   *   bg-bronze-glow lower-edge bronze halo (provenance / luxury CTAs)
+   *   bg-smoky-light/dark neutral page-top haze
+   */
+  .bg-smoky-light {
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, hsl(var(--background-elev)) 0%, hsl(var(--background)) 60%);
+  }
+  .bg-smoky-dark {
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, hsl(var(--background-soft)) 0%, hsl(var(--background)) 70%);
+  }
+  .bg-aurora-soft {
+    background:
+      radial-gradient(circle at 20% 0%, hsl(var(--accent) / 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 90% 30%, hsl(var(--verdigris) / 0.06) 0%, transparent 45%);
+  }
+  .bg-bronze-glow {
+    background: radial-gradient(ellipse 60% 40% at 50% 100%, hsl(var(--bronze) / 0.18) 0%, transparent 60%);
+  }
+  .bg-red-glow {
+    background: radial-gradient(circle at 50% 50%, hsl(var(--accent) / 0.22) 0%, transparent 65%);
+  }
+  .bg-rose-smoke {
+    background:
+      radial-gradient(circle at 70% 20%, hsl(var(--accent) / 0.16) 0%, transparent 38%),
+      radial-gradient(circle at 35% 70%, hsl(var(--brand-rose) / 0.14) 0%, transparent 42%);
+  }
+  .bg-hero-aura {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--brand-red) / 0.95) 0%,
+      hsl(var(--brand-rose) / 0.78) 45%,
+      hsl(var(--brand-oxblood) / 0.95) 100%
+    );
+  }
+  .bg-card-sheen {
+    background: linear-gradient(
+      135deg,
+      hsl(var(--accent-muted) / 0.5) 0%,
+      transparent 40%,
+      hsl(var(--bronze-soft) / 0.4) 100%
+    );
+  }
+
+  /* Reusable translucent surface — used by GlassPanel and similar. */
+  .surface-glass {
+    background-color: hsl(var(--card) / 0.72);
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+    border: 1px solid hsl(var(--border) / 0.7);
+  }
+
+  /* Letterspaced eyebrow text — provenance-style label. */
+  .eyebrow {
+    @apply font-mono text-[0.6875rem] uppercase text-muted-foreground;
+    letter-spacing: 0.18em;
+  }
+
+  /*
+   * Display title — the treatment for major page-level H1s
+   * (homepage hero, /discover, /collections, /creators, /works,
+   * /about) and the few large statements that read as H1s.
+   *
+   * Single-voice system (2026-07): this is now the same bold-sans
+   * register as `.product-title` — Inter at bold weight, sentence
+   * case, tight tracking. The former uppercase-serif treatment is
+   * retired. `.display-title` is kept as a distinct class only for
+   * its heavier weight at hero sizes.
+   *
+   * Pair with a responsive size on the element itself, e.g.
+   *   <h1 className="display-title text-4xl md:text-7xl">…</h1>
+   * so each page picks its own scale while sharing the treatment.
+   */
+  .display-title {
+    @apply font-sans font-bold text-foreground text-balance;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    font-feature-settings: 'kern', 'ss01', 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /*
+   * Hero variant — for the homepage hero H1 + the thesis "moment".
+   * Tighter line-height for cinematic stacking when sentences wrap
+   * to multiple lines at large sizes.
+   */
+  .display-title-hero {
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+
+  /*
+   * Product headline — for decision and interface contexts:
+   * signup, onboarding, account-choice, dashboards, forms.
+   *
+   * Contrast with `.display-title` (editorial, storytelling):
+   *   - uses font-sans (Inter) instead of the display serif
+   *   - bold weight for confidence and scan-ability
+   *   - tight negative tracking echoes the Artistrí wordmark energy
+   *   - sentence-case (never ALL-CAPS)
+   *   - line-height slightly looser than display-title-hero
+   *     so it reads cleanly at smaller sizes
+   *
+   * Usage:
+   *   <h1 className="product-title text-4xl md:text-5xl">…</h1>
+   *
+   * The size is left to the call-site; only typographic treatment
+   * is baked in here.
+   */
+  .product-title {
+    @apply font-sans font-semibold text-foreground;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+    font-feature-settings: 'kern', 'ss01';
+  }
+
+  /*
+   * `.bg-gateway-aura` was retired — it stacked three brand-red
+   * blooms (lower-left, upper-right whisper, oxblood floor smear)
+   * which made the auth panel feel like a local red-light effect
+   * rather than the site's atmospheric standard. The auth panel
+   * now uses `.bg-artistri-auth` so it sits inside the same system
+   * as Discover and the marketing surfaces.
+   */
+
+  /*
+   * Logo mask + shimmer — render the monochrome wordmark via CSS mask
+   * so the SVG itself stays untouched and the fill is fully theme-
+   * aware. `.logo-mark` gives a static foreground-colored wordmark;
+   * `.logo-shimmer` adds the animated brand-red highlight.
+   *
+   * Restrained on purpose: 14s linear cycle, continuous tiled wave,
+   * opacity stays high throughout so it never reads as a "loading"
+   * skeleton. Reduced motion freezes the gradient at the foreground
+   * color (matches the static `.logo-mark` look).
+   */
+  .logo-mark {
+    display: inline-block;
+    background-color: hsl(var(--foreground));
+    /*
+     * Mask sources use the shape only (alpha channel). The fill
+     * color of `artistri-wordmark-blk.svg` is irrelevant — the
+     * `background-color` above provides the ink, which inherits
+     * the active theme's `--foreground` automatically.
+     */
+    -webkit-mask: url('/brand/artistri-wordmark-blk.svg') no-repeat left center / contain;
+            mask: url('/brand/artistri-wordmark-blk.svg') no-repeat left center / contain;
+  }
+
+  /*
+   * Animated wordmark — orb-flow edition (2026-05-12).
+   *
+   * Replaces the previous linear-stripe gradient. The wordmark now
+   * fills with three soft glowing orbs over a warm-led base
+   * gradient; the orbs drift through the glyph on independent
+   * paths, creating a "liquid light" effect rather than a horizontal
+   * scan.
+   *
+   * Composition (back-to-front):
+   *
+   *   Layer 5 — `linear-gradient(110deg, c1 → c2 → c3 → c1)` base.
+   *             Ensures the wordmark is never visually flat.
+   *   Layer 4 — radial orb of `c5` (mint signal — rare cool glint).
+   *             Smaller + lower-alpha than the warm trio so it
+   *             reads as a flash, not a wash.
+   *   Layer 3 — radial orb of `c4` (violet glint, secondary accent).
+   *   Layer 2 — radial orb of `c3` (brand red peak).
+   *   Layer 1 — radial orb of `c2` (warm midtone).
+   *
+   * Each radial layer is sized at 170–220 % so a soft circular
+   * glow is visible at any moment, with transparent fall-off so
+   * the orbs feather into the base gradient rather than punching
+   * a hard edge. The mint orb (170 %) is the smallest; the warm
+   * trio bracket it.
+   *
+   * Animation:
+   *
+   *   The 5 background layers each animate `background-position`
+   *   independently (CSS animates each comma-separated value as a
+   *   separate transition). The keyframes move every orb to a
+   *   different constellation at each step, creating a slow
+   *   organic churn. The mint orb's path is roughly opposite the
+   *   violet orb's so the two cool accents don't overlap.
+   *
+   *   Duration 5 s `ease-in-out infinite alternate` — at the
+   *   faster edge of the 5–7 s target band; alive enough to feel
+   *   liquid, slow enough to remain premium. `alternate` makes
+   *   the orbs drift back the same way they came, so the loop
+   *   has no perceptual snap.
+   *
+   * Reduced motion:
+   *   The animation is suppressed but the multi-orb composition
+   *   stays — pinned to a balanced midpoint constellation so the
+   *   wordmark still reads as bold gradient identity, not flat ink.
+   */
+  /*
+   * Layer order (back → front = last → first in the list):
+   *
+   *   5. Linear base  — warm-led flow (c1 → c2 → c3 → c1). Never flat.
+   *   4. Mint orb     — c5, large (240%), high alpha (0.88). Deliberately
+   *                     as strong as the red orb so it's actually visible.
+   *                     Paths through the centre/lower half of the mark.
+   *   3. Violet orb   — c4, medium (200%), 0.68 alpha. Secondary cool glint.
+   *   2. Brand-red orb — c3, medium-large (210%), 0.86 alpha. Peak anchor.
+   *   1. Warm/coral orb — c2, large (195%), 0.90 alpha. Leads the palette.
+   *
+   * Mint is deliberately given the same visual weight as brand-red
+   * (large size, high alpha) so it shows as a distinct green glow when
+   * its orb travels through the glyph. It is NOT smaller or more
+   * transparent than the warm trio — it's an equal secondary colour.
+   *
+   * Violet is the one intentional gap: smaller and lower-alpha, so it
+   * reads as a quick cool flash between the red and mint passages
+   * rather than a third dominant colour.
+   *
+   * Duration: 6 s (was 5 s — adds just a little more time for the mint
+   * orb to stay visible mid-pass before exiting). alternate keeps the
+   * loop seam invisible.
+   */
+  .logo-shimmer {
+    display: inline-block;
+    background-color: hsl(var(--shimmer-c1));
+    background-image:
+      /* Orb A — warm/coral: leads identity */
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c2) / 0.90), transparent 36%),
+      /* Orb B — brand red: peak */
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c3) / 0.86), transparent 34%),
+      /* Orb C — violet: quick cool flash */
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c4) / 0.68), transparent 26%),
+      /* Orb D — mint signal: second main colour, deliberately large */
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c5) / 0.88), transparent 38%),
+      /* Base linear flow */
+      linear-gradient(
+        115deg,
+        hsl(var(--shimmer-c1))  0%,
+        hsl(var(--shimmer-c2)) 28%,
+        hsl(var(--shimmer-c3)) 52%,
+        hsl(var(--shimmer-c5)) 75%,
+        hsl(var(--shimmer-c1)) 100%
+      );
+    background-repeat: no-repeat;
+    background-size:
+      195% 195%,   /* coral orb */
+      210% 210%,   /* red orb */
+      200% 200%,   /* violet orb */
+      240% 240%,   /* mint orb — largest so it's unmissable */
+      260% 260%;   /* base flow — oversized so it never clips */
+    /* Start: coral left, red upper-right, violet lower-right, mint lower-left */
+    background-position:
+      5%  50%,
+      82% 38%,
+      78% 72%,
+      8%  78%,
+      0%  50%;
+    animation: logo-orb-flow 6s ease-in-out infinite alternate;
+    -webkit-mask: url('/brand/artistri-wordmark-blk.svg') no-repeat center center / contain;
+            mask: url('/brand/artistri-wordmark-blk.svg') no-repeat center center / contain;
+  }
+
+  @keyframes logo-orb-flow {
+    /* Start: coral left-centre, red upper-right, violet lower-right,
+       mint lower-left */
+    0% {
+      background-position:
+        5%  50%,
+        82% 38%,
+        78% 72%,
+        8%  78%,
+        0%  50%;
+    }
+    /* Mid: coral centre, red dips, violet shifts left, mint rises to centre */
+    50% {
+      background-position:
+        50% 40%,
+        38% 68%,
+        28% 55%,
+        62% 48%,
+        50% 50%;
+    }
+    /* End: coral right-centre, red lower-left, violet upper-left,
+       mint upper-right */
+    100% {
+      background-position:
+        95% 55%,
+        12% 72%,
+        18% 28%,
+        88% 22%,
+        100% 50%;
+    }
+  }
+
+  /* Reduced-motion: freeze at midpoint constellation — all four orbs
+     clearly in frame (coral centre-left, red right, violet left,
+     mint right-centre). */
+  @media (prefers-reduced-motion: reduce) {
+    .logo-shimmer {
+      animation: none;
+      background-position:
+        50% 40%,
+        38% 68%,
+        28% 55%,
+        62% 48%,
+        50% 50%;
+    }
+  }
+
+  .logo-shimmer-still {
+    animation: none !important;
+    background-position:
+      50% 40%,
+      38% 68%,
+      28% 55%,
+      62% 48%,
+      50% 50% !important;
+  }
+
+  /*
+   * Inverse mark — solid wordmark in the OTHER theme's foreground
+   * color. Use on dark surfaces in light pages (or vice versa) when
+   * a `tone="default"` mark would disappear.
+   */
+  .logo-inverse {
+    display: inline-block;
+    background-color: hsl(var(--background));
+    -webkit-mask: url('/brand/artistri-wordmark-blk.svg') no-repeat left center / contain;
+            mask: url('/brand/artistri-wordmark-blk.svg') no-repeat left center / contain;
+  }
+
+  /* CTA sheen — a slow diagonal highlight on hover/focus. */
+  .cta-sheen {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .cta-sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-120%);
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      hsl(var(--accent-foreground) / 0.18) 50%,
+      transparent 65%
+    );
+    transition: transform 720ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .cta-sheen:hover::after,
+  .cta-sheen:focus-visible::after {
+    transform: translateX(120%);
+  }
+  .cta-sheen > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@layer utilities {
+  /* Gradient drift — slow, subtle, decorative-only. */
+  @keyframes drift-slow {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    50%  { transform: translate3d(2%, -1%, 0) scale(1.04); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
+  }
+  .animate-drift {
+    animation: drift-slow 18s ease-in-out infinite;
+  }
+
+  /* Editorial reveal — tiny fade-up, used once per page. */
+  @keyframes reveal-up {
+    0%   { opacity: 0; transform: translate3d(0, 8px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  .animate-reveal {
+    animation: reveal-up 720ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-reveal-delay-1 { animation-delay: 80ms; }
+  .animate-reveal-delay-2 { animation-delay: 180ms; }
+  .animate-reveal-delay-3 { animation-delay: 280ms; }
+
+  /*
+   * Modal entrance primitives — used by the mobile More sheet
+   * (apps/web/components/app/AppMoreMenu.tsx).
+   *
+   * `fadeIn` is for the dim/blur backdrop layer; `slideUp` is for
+   * the sheet body. Short durations (180–220ms) keep the entrance
+   * feeling intentional — not a heavy stage transition.
+   */
+  @keyframes fadeIn {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes slideUp {
+    0%   { opacity: 0; transform: translate3d(0, 12px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+
+  /*
+   * GLASS SHEEN — slow, diagonal "light catching the surface"
+   * sweep for premium glass surfaces. Currently consumed by
+   * `<GatewayCtaCard>`; available for any future glass tile that
+   * wants the same motion vocabulary.
+   *
+   * Restraint by design: ~10s cycle with a long idle pause between
+   * sweeps so the surface feels like real glass (light occasionally
+   * glances across it) rather than a marketing shimmer (light
+   * constantly running through it). Single direction — light has
+   * one source, it doesn't bounce back.
+   *
+   * Opacity peaks at 0.30 — visible enough to register as a
+   * "premium" cue, quiet enough that it doesn't pull attention
+   * away from the surface's primary affordance.
+   *
+   * The sheen layer itself is a soft paper-tinted band, blurred
+   * and skewed, rendered via a `pointer-events-none` absolutely-
+   * positioned span. Parent must have `overflow-hidden` so the
+   * band clips at the surface edge.
+   *
+   * Reduced motion: no animation. The host surface remains fully
+   * readable as pure glass — motion is enhancement, not content.
+   */
+  @keyframes glass-sheen {
+    0%, 14%   { transform: translateX(-140%) skewX(-14deg); opacity: 0; }
+    20%       { opacity: 0.30; }
+    58%       { opacity: 0.30; }
+    74%, 100% { transform: translateX(260%) skewX(-14deg); opacity: 0; }
+  }
+  .glass-sheen {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--paper) / 0) 0%,
+      hsl(var(--paper) / 0.85) 50%,
+      hsl(var(--paper) / 0) 100%
+    );
+    width: 32%;
+    filter: blur(12px);
+    animation: glass-sheen 10s ease-in-out 2s infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass-sheen {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  /*
+   * SHIMMER SKELETON — canonical loading-state utility.
+   *
+   * Composes onto any block-level element to render a "warm bone"
+   * placeholder with a soft sheen sweeping across. Designed to
+   * preserve layout while data is in flight, not to draw attention.
+   *
+   * Theme tokens live in `:root` / `.dark` (`--skeleton-base`,
+   * `--skeleton-shimmer`, `--skeleton-border`). Light mode uses
+   * paper bones with a brighter cream sheen; dark mode uses warm
+   * espresso bones with a clay/brown sheen — never cold gray.
+   *
+   * The 200% × 100% background-size + 1.8s ease-in-out animation
+   * gives the sheen a slow, premium travel that doesn't compete
+   * with the content underneath. End-stops use the base colour at
+   * `/ 0` alpha (rather than `transparent`) so the gradient blends
+   * cleanly without dark-fringe artifacts at the edges.
+   *
+   * Reduced motion freezes the gradient — the static base colour
+   * still communicates "placeholder" via shape and position.
+   *
+   * Consumed by `apps/web/components/ui/skeleton.tsx`. Pages
+   * should not reach for this utility directly; compose from the
+   * exported `<Skeleton />` primitives instead.
+   */
+  @keyframes skeleton-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .skeleton-shimmer {
+    background-color: hsl(var(--skeleton-base));
+    background-image: linear-gradient(
+      90deg,
+      hsl(var(--skeleton-base) / 0) 0%,
+      hsl(var(--skeleton-shimmer)) 50%,
+      hsl(var(--skeleton-base) / 0) 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-shimmer 1.8s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      animation: none;
+      background-image: none;
+    }
+  }
+
+  /*
+   * Gateway CTA orb drift — used by `<GatewayCtaCard>` for the
+   * internal soft-glow layer inside secondary CTAs on the auth
+   * gateway. The orbs (coral lower-left, mint upper-right) drift
+   * slowly beneath the card surface, creating a sense of warmth
+   * and energy. Replaces the old scan-line top-border animation.
+   *
+   * Duration: 9 s — intentionally slower than the wordmark so the
+   * CTA feels calm at rest and energises on hover. alternate keeps
+   * the loop seam invisible.
+   */
+  @keyframes gateway-orb-drift {
+    0%   { background-position: 0% 100%, 100% 0%; }
+    100% { background-position: 30% 70%,  70% 30%; }
+  }
+  .animate-gateway-orb {
+    animation: gateway-orb-drift 9s ease-in-out infinite alternate;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .animate-gateway-orb { animation: none; }
+  }
+
+  /*
+   * GatewayCtaCard orb layers.
+   *
+   * Two radial orbs per layer: coral lower-left, mint upper-right.
+   * The `rest` variant is shown at base opacity (handled by Tailwind
+   * `opacity-50`) and has `animate-gateway-orb` applied to it so the
+   * orbs drift slowly when the card is at rest.
+   * The `hover` variant is deeper / more saturated — it fades in on
+   * group-hover and replaces the rest layer.
+   *
+   * Background-size: 200%/180% so the radial circles extend well
+   * beyond the visible card area and feather softly.
+   */
+  .gateway-cta-orb-rest {
+    background-image:
+      radial-gradient(circle at 0% 100%, rgba(243, 90,  98, 0.30), transparent 55%),
+      radial-gradient(circle at 100%  0%, rgba(143, 227, 195, 0.22), transparent 48%);
+    background-repeat: no-repeat;
+    background-size: 200% 200%, 200% 200%;
+    background-position: 0% 100%, 100% 0%;
+  }
+  .gateway-cta-orb-hover {
+    background-image:
+      radial-gradient(circle at 0% 100%, rgba(243, 90,  98, 0.46), transparent 55%),
+      radial-gradient(circle at 100%  0%, rgba(143, 227, 195, 0.34), transparent 48%);
+    background-repeat: no-repeat;
+    background-size: 200% 200%, 200% 200%;
+    background-position: 15% 85%, 85% 15%;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  /*
+   * Channel Stage — signal / static between-work transition.
+   *
+   * When the viewer tunes to the next work, we paint a brief
+   * 280ms scrim that dims the stage, raises a faint noise band,
+   * and fades out as the new work hydrates. Restrained on
+   * purpose: the screen should feel like it's tuning, not like
+   * a power-cycle. PM ratio: ~250–500ms with an absolute cap.
+   *
+   * The noise is a static-y radial gradient layered with a
+   * conic gradient (cheap, no images). With reduced motion the
+   * transition collapses to a single 80ms opacity beat — the
+   * tune still has a beat so the user knows the channel changed,
+   * but no animated noise.
+   */
+  @keyframes channel-signal-static {
+    0%   { opacity: 0; }
+    18%  { opacity: 0.85; }
+    62%  { opacity: 0.55; }
+    100% { opacity: 0; }
+  }
+  @keyframes channel-signal-noise {
+    0%   { transform: translate3d(0, 0, 0); }
+    25%  { transform: translate3d(-2%, 1.5%, 0); }
+    50%  { transform: translate3d(1.5%, -1%, 0); }
+    75%  { transform: translate3d(-1%, -1.5%, 0); }
+    100% { transform: translate3d(0, 0, 0); }
+  }
+  .channel-signal-static {
+    background:
+      repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 253, 249, 0.04) 0deg,
+        rgba(20, 18, 27, 0.04) 0.6deg,
+        rgba(255, 253, 249, 0.02) 1.1deg
+      ),
+      radial-gradient(
+        ellipse at center,
+        rgba(243, 90, 98, 0.07) 0%,
+        rgba(123, 87, 246, 0.06) 50%,
+        rgba(10, 9, 13, 0.45) 100%
+      ),
+      #0E1116;
+    animation:
+      channel-signal-static 280ms ease-out forwards,
+      channel-signal-noise   280ms steps(6, end) forwards;
+    will-change: opacity, transform;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .channel-signal-static {
+      animation: channel-signal-static 80ms linear forwards;
+      background: rgba(14, 17, 22, 0.55);
+    }
+  }
+
+  /*
+   * Channel Stage — "old TV" tube face (2026-07 refactor).
+   *
+   * Rendered by the `<ChannelBezel>` React component. Per the
+   * wireframe there is NO plastic chassis frame: the media runs out
+   * to a thin near-black glass edge and drops off into the themed
+   * stage canvas. The glass stays dark in BOTH themes
+   * (`--tv-glass-base`) — a physical screen's glass doesn't repaint
+   * when the room lights change; only the canvas around it themes.
+   *
+   *   1. `.channel-bezel-frame` — unclipped wrapper carrying the
+   *      cast shadow (`filter: drop-shadow`). `filter` is applied
+   *      BEFORE `clip-path` on a single element, so the shadow must
+   *      live one level OUTSIDE the clipped glass — it then traces
+   *      the clipped tube-face silhouette.
+   *   2. `.channel-glass` — the dark glass. Base fill only; the
+   *      SHAPE (straight edges + fixed-radius superellipse corners)
+   *      is a measured user-space clip-path set inline by
+   *      `<ChannelBezel>`, and the edge drop-off (crisp near-black
+   *      line + blurred falloff band) is an SVG stroke of the same
+   *      path at `z-[12]`, over the media.
+   */
+  .channel-bezel-frame {
+    position: relative;
+    filter:
+      drop-shadow(0 30px 50px hsl(var(--tv-chassis-shadow) / 0.45))
+      drop-shadow(0 10px 22px hsl(var(--tv-chassis-shadow) / 0.35))
+      drop-shadow(0 8px 28px hsl(var(--ember) / 0.05));
+  }
+  .channel-glass {
+    position: relative;
+    /* Fallback rounding for the pre-measure frame (and no-clip-path
+     * UAs); `<ChannelBezel>` zeroes this once the measured tube-face
+     * clip applies, so the two never fight. */
+    border-radius: clamp(1.5rem, 3vw, 3.25rem);
+    overflow: hidden;
+    /* Dark warm glass base so dim media / letterbox gaps / the
+     * loading state sit on a non-jet-black surface. */
+    background: hsl(var(--tv-glass-base));
+    /*
+     * Behind-media edge shading only (the over-media drop-off is the
+     * SVG in `<ChannelBezel>`): a hard near-black ring + soft inner
+     * darkening so letterbox gaps and the loading base also read as
+     * glass falling away at the edge. INSET only — outset shadows
+     * would be clipped away by the tube-face clip.
+     */
+    box-shadow:
+      inset 0 0 0 1px rgba(0, 0, 0, 0.85),
+      inset 0 0 26px rgba(0, 0, 0, 0.5);
+  }
+  .channel-screen-ambient {
+    transition: opacity 320ms ease-out;
+  }
+
+  /*
+   * Channel Stage — cancel the AppShell's `<main>` vertical padding
+   * so the stage paints edge-to-edge. The stage root opts in via
+   * the `stage-mode` class set by the AppShell `stageMode` prop.
+   */
+  main.stage-mode {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+}

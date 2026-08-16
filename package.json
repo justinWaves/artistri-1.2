@@ -1,0 +1,56 @@
+{
+  "name": "artistri",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Artistrí — a premium discovery and commerce platform for human-authored art.",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@artistri/web...",
+    "dev:web": "turbo run dev --filter=@artistri/web...",
+    "dev:mobile": "turbo run dev --filter=@artistri/mobile...",
+    "dev:all": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "storybook": "pnpm --filter @artistri/storybook storybook",
+    "build:storybook": "pnpm --filter @artistri/storybook build-storybook",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\" --ignore-path .gitignore",
+    "clean": "turbo run clean && rm -rf node_modules .turbo",
+    "db:types": "echo 'TODO: pnpm dlx supabase gen types typescript --project-id $SUPABASE_PROJECT_ID --schema public > packages/db/src/database.types.ts'",
+    "db:migrate": "echo 'TODO: pnpm dlx supabase db push'",
+    "db:seed": "echo 'TODO: pnpm dlx supabase db reset && psql $DATABASE_URL -f supabase/seed.sql'",
+    "seed:admins": "tsx scripts/seed-admins.ts",
+    "promote:founders": "tsx scripts/promote-founding-super-admins.ts",
+    "prepare": "sh scripts/install-git-hooks.sh"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.46.1",
+    "dotenv": "^16.4.5",
+    "dotenv-cli": "^7.4.4",
+    "eslint": "^8.57.1",
+    "prettier": "^3.4.2",
+    "tsx": "^4.19.2",
+    "turbo": "^2.3.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.2.4"
+  },
+  "pnpm": {
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "react",
+        "react-dom",
+        "react-native"
+      ]
+    },
+    "overrides": {
+      "eslint": "^8.57.1"
+    }
+  }
+}

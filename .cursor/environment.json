@@ -1,0 +1,5 @@
+{
+  "install": "pnpm install",
+  "start": "echo 'No long-running dev server required for unit-test-only tickets.'",
+  "terminals": []
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "Per-record fields: { email, password, firstName, lastName, avatarUrl, title? }. avatarUrl may be \"none\". Founders (lorynn@ / justin@artistriapp.com) seed as super_admin with default titles. Copy to scripts/admins.json (gitignored). NEVER commit scripts/admins.json.",
+  "$security": "Each admin gets a UNIQUE strong password — never share across accounts. Rotate after seeding. Vault scripts/admins.json.",
+  "$workflow": "1) cp scripts/admins.example.json scripts/admins.json  2) openssl rand -base64 24 per password  3) pnpm seed:admins --dry-run  4) pnpm seed:admins  5) Rotate passwords from /admin/settings  6) Vault or delete admins.json.",
+  "admins": [
+    {
+      "email": "<unique-admin-email@example.com>",
+      "password": "<unique-strong-password-set-per-admin>",
+      "firstName": "<First>",
+      "lastName": "<Last>",
+      "title": "<Optional job title>",
+      "avatarUrl": "none"
+    }
+  ]
+}

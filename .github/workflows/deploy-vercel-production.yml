@@ -1,0 +1,49 @@
+# Hobby Git integration can block private-repo deploys even with a clean author line.
+# This workflow deploys with the Vercel token (bypasses that check).
+# Build runs server-side on Vercel — same path the Git integration used.
+# Repo secret: VERCEL_TOKEN — https://vercel.com/account/tokens
+
+name: Deploy web (Vercel production)
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: vercel-production-${{ github.repository }}
+  cancel-in-progress: true
+
+# Deploy runs entirely through the Vercel token; it never needs to write
+# back to the repo. Grant only read access to the checkout.
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+    steps:
+      # Pinned to an immutable commit SHA (see CI workflow note).
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Require VERCEL_TOKEN
+        run: |
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo "::error title=Missing VERCEL_TOKEN::Add repository secret VERCEL_TOKEN (GitHub → Settings → Secrets → Actions). Without it this workflow exits before Vercel CLI runs. See docs/VERCEL_DEPLOY_RUNBOOK.md"
+            exit 1
+          fi
+
+      # NOTE (security): pin this to an exact version (e.g. vercel@<x.y.z>) to
+      # remove the supply-chain exposure of installing whatever `latest` is at
+      # deploy time. Left as `latest` here only because the safe version to pin
+      # must be chosen/verified by a maintainer against the current toolchain.
+      - run: npm install -g vercel@latest
+
+      - name: Link project
+        run: vercel link --yes --project artistri-web --team justinwaves-projects --token "$VERCEL_TOKEN"
+
+      - name: Deploy
+        run: vercel deploy --prod --token "$VERCEL_TOKEN"

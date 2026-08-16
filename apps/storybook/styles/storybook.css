@@ -1,0 +1,377 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Storybook canonical token surface.
+ *
+ * This file mirrors the canonical token block from
+ * apps/web/styles/globals.css. When the canonical tokens change, update
+ * both files together. The legacy red palette is omitted here because
+ * Storybook only documents the canonical design system.
+ */
+
+@layer base {
+  :root {
+    /* CANONICAL FOUNDATIONS */
+    --color-ink:           255 18% 5%;
+    --color-paper:         40 50% 98%;
+    --color-canvas:        34 25% 93%;
+    --color-parchment:     32 22% 88%;
+    --color-border-clay:   30 13% 71%;
+    --color-stone:         30 4% 42%;
+    --color-ember:         356 87% 65%;
+    --color-violet:        252 88% 66%;
+    --color-mint:          155 56% 73%;
+    --color-deep-plum:     263 17% 23%;
+    --color-night-surface: 263 14% 9%;
+    --color-forest-shadow: 170 20% 14%;
+
+    /* CANONICAL ROLES — light */
+    --paper:                40 50% 98%;
+    --canvas:               34 25% 93%;
+    --parchment:            32 22% 88%;
+    --surface:              34 25% 93%;
+    --surface-soft:         32 22% 88%;
+    --ink:                  255 18% 5%;
+    --stone:                30 4% 42%;
+    --border-clay:          30 13% 71%;
+
+    --background:           40 50% 98%;
+    --background-soft:      40 20% 93%;
+    --background-elev:      40 30% 99%;
+    --foreground:           255 18% 5%;
+    --muted:                30 4% 42%;
+    --muted-foreground:     30 4% 38%;
+    --border:               30 13% 71%;
+    --border-strong:        30 10% 55%;
+    --card:                 40 50% 98%;
+    --card-foreground:      255 18% 5%;
+
+    --ember:                356 87% 65%;
+    --ember-foreground:     40 50% 98%;
+    --violet:               252 88% 66%;
+    --violet-foreground:    40 50% 98%;
+    --mint:                 155 56% 73%;
+    --mint-foreground:      255 18% 5%;
+    --discovery:            252 88% 66%;
+    --discovery-foreground: 40 50% 98%;
+
+    --primary:              255 18% 5%;
+    --primary-foreground:   40 50% 98%;
+
+    --deep-plum:            263 17% 23%;
+    --night-surface:        263 14% 9%;
+    --forest-shadow:        170 20% 14%;
+
+    /* Brand rose — Events vertical accent (paired with Music's
+       Ember Coral but distinct enough to read as a sibling). */
+    --brand-rose:           356 74% 64%;
+
+    --destructive:          2 70% 38%;
+    --destructive-soft:     2 45% 95%;
+    --ring:                 356 87% 65%;
+
+    --radius-sm:            4px;
+    --radius-md:            8px;
+    --radius-lg:            14px;
+    --radius-xl:            24px;
+    --radius-card:          28px;
+    --radius-pill:          999px;
+
+    --shadow-soft:          0 24px 80px rgba(10, 9, 13, 0.10);
+    --shadow-elevated:      0 2px 4px hsl(var(--foreground) / 0.08), 0 24px 60px -16px hsl(var(--foreground) / 0.24);
+    --shadow-glow-ember:    0 24px 60px -20px hsl(var(--ember) / 0.45), 0 4px 16px -4px hsl(var(--ember) / 0.20);
+    --shadow-glow-violet:   0 24px 60px -20px hsl(var(--violet) / 0.45), 0 4px 16px -4px hsl(var(--violet) / 0.20);
+
+    /* Atmospheric Background Standard — light gradients. */
+    --gradient-page-light:
+      linear-gradient(180deg, hsl(var(--paper)) 0%, hsl(var(--canvas)) 100%);
+
+    --gradient-atmosphere-light:
+      radial-gradient(circle at 18% 82%, hsl(var(--ember) / 0.10) 0%, transparent 38%),
+      radial-gradient(circle at 82% 18%, hsl(var(--mint) / 0.08) 0%, transparent 42%),
+      radial-gradient(ellipse 90% 60% at 50% 0%, hsl(var(--background-elev)) 0%, hsl(var(--background)) 60%);
+
+    --gradient-auth-light:
+      radial-gradient(ellipse 70% 55% at 14% 92%, hsl(var(--ember) / 0.09) 0%, transparent 55%),
+      radial-gradient(circle at 82% 18%, hsl(var(--mint) / 0.05) 0%, transparent 45%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 100%);
+
+    --gradient-surface-light:
+      linear-gradient(180deg, hsl(var(--canvas)) 0%, hsl(var(--parchment)) 100%);
+
+    --gradient-media-overlay-light:
+      linear-gradient(180deg, hsl(var(--paper) / 0.20) 0%, hsl(var(--paper) / 0.70) 50%, hsl(var(--canvas)) 100%);
+
+    /* Wordmark gradient — five-color palette. Light theme: ink →
+       ember-deep → brand red → violet shadow → deep mint. See
+       `apps/web/styles/globals.css` for the canonical CSS rule. */
+    --shimmer-c1:           24 18%  8%;
+    --shimmer-c2:           355 90% 30%;
+    --shimmer-c3:           355 100% 38%;
+    --shimmer-c4:           252 80% 32%;
+    --shimmer-c5:           170 50% 30%;
+    --shimmer-base:         var(--shimmer-c1);
+    --shimmer-warm:         var(--shimmer-c2);
+    --shimmer-accent:       var(--shimmer-c3);
+
+    /* Skeleton loading tokens — mirror of `apps/web/styles/globals.css`. */
+    --skeleton-base:        40 25% 91%;
+    --skeleton-shimmer:     40 50% 99%;
+    --skeleton-border:      30 8%  86%;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    /*
+     * CANONICAL ROLES — dark remap. Canvas / surface / parchment
+     * de-purpled per the Atmospheric Background Standard
+     * (`docs/DESIGN_SYSTEM.md`).
+     */
+    --paper:                40 30% 92%;
+    --canvas:               263 6% 13%;
+    --parchment:            263 6% 10%;
+    --surface:              263 6% 17%;
+    --surface-soft:         170 20% 14%;
+    --ink:                  40 50% 96%;
+    --stone:                30 8% 60%;
+    --border-clay:          30 8% 32%;
+
+    --background:           263 14% 9%;
+    --background-soft:      263 8% 12%;
+    --background-elev:      263 8% 15%;
+    --foreground:           40 50% 96%;
+    --muted:                30 8% 60%;
+    --muted-foreground:     30 6% 65%;
+    --border:               263 6% 26%;
+    --border-strong:        263 6% 36%;
+    --card:                 263 8% 15%;
+    --card-foreground:      40 50% 96%;
+
+    --ember:                356 90% 70%;
+    --ember-foreground:     263 14% 9%;
+    --violet:               252 90% 72%;
+    --violet-foreground:    263 14% 9%;
+    --mint:                 155 60% 76%;
+    --mint-foreground:      263 14% 9%;
+    --discovery:            252 90% 72%;
+    --discovery-foreground: 263 14% 9%;
+
+    --primary:              40 50% 96%;
+    --primary-foreground:   263 14% 9%;
+
+    --deep-plum:            263 17% 23%;
+    --night-surface:        263 14% 9%;
+    --forest-shadow:        170 20% 14%;
+
+    /* Brand rose — Events vertical accent (dark remap). */
+    --brand-rose:           355 100% 73%;
+
+    --destructive:          2 65% 62%;
+    --destructive-soft:     2 30% 18%;
+    --ring:                 356 90% 70%;
+
+    /* Atmospheric Background Standard — dark gradients. */
+    --gradient-page-dark:
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 100%);
+
+    --gradient-atmosphere-dark:
+      radial-gradient(circle at 18% 82%, hsl(var(--ember) / 0.16) 0%, transparent 34%),
+      radial-gradient(circle at 82% 18%, hsl(var(--forest-shadow) / 0.26) 0%, transparent 38%),
+      radial-gradient(circle at 68% 60%, hsl(var(--deep-plum) / 0.10) 0%, transparent 36%),
+      linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 44%, hsl(var(--background)) 100%);
+
+    --gradient-auth-dark:
+      radial-gradient(ellipse 70% 55% at 14% 92%, hsl(var(--ember) / 0.18) 0%, transparent 55%),
+      radial-gradient(circle at 82% 18%, hsl(var(--forest-shadow) / 0.16) 0%, transparent 42%),
+      linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--background-soft)) 100%);
+
+    --gradient-surface-dark:
+      linear-gradient(180deg, hsl(var(--surface)) 0%, hsl(var(--surface-soft) / 0.6) 100%);
+
+    --gradient-media-overlay-dark:
+      linear-gradient(180deg, hsl(var(--ink) / 0.15) 0%, hsl(var(--ink) / 0.40) 50%, hsl(var(--background)) 100%);
+
+    /* Wordmark gradient — dark theme. Warm ivory → coral → ember
+       bright → violet glint → mint signal. */
+    --shimmer-c1:           40 30% 92%;
+    --shimmer-c2:           9 95% 72%;
+    --shimmer-c3:           355 100% 64%;
+    --shimmer-c4:           252 95% 78%;
+    --shimmer-c5:           155 72% 82%;
+    --shimmer-base:         var(--shimmer-c1);
+    --shimmer-warm:         var(--shimmer-c2);
+    --shimmer-accent:       var(--shimmer-c3);
+
+    /* Skeleton loading tokens — mirror of `apps/web/styles/globals.css`. */
+    --skeleton-base:        263 6%  19%;
+    --skeleton-shimmer:     30  16% 32%;
+    --skeleton-border:      30  8%  24%;
+
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+
+  *:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /*
+   * ATMOSPHERIC BACKGROUND STANDARD — utilities mirror of apps/web.
+   * Keep these in sync with apps/web/styles/globals.css.
+   */
+  .bg-artistri-page {
+    background-image: var(--gradient-page-light);
+  }
+  .dark .bg-artistri-page {
+    background-image: var(--gradient-page-dark);
+  }
+
+  .bg-artistri-atmosphere {
+    background-image: var(--gradient-atmosphere-light);
+  }
+  .dark .bg-artistri-atmosphere {
+    background-image: var(--gradient-atmosphere-dark);
+  }
+
+  .bg-artistri-auth {
+    background-image: var(--gradient-auth-light);
+  }
+  .dark .bg-artistri-auth {
+    background-image: var(--gradient-auth-dark);
+  }
+
+  .bg-artistri-surface {
+    background-image: var(--gradient-surface-light);
+  }
+  .dark .bg-artistri-surface {
+    background-image: var(--gradient-surface-dark);
+  }
+
+  .bg-artistri-media-overlay {
+    background-image: var(--gradient-media-overlay-light);
+  }
+  .dark .bg-artistri-media-overlay {
+    background-image: var(--gradient-media-overlay-dark);
+  }
+
+  /* Logo mask + shimmer — mirror of apps/web. */
+  .logo-mark {
+    display: inline-block;
+    background-color: hsl(var(--foreground));
+    -webkit-mask: var(--wordmark-src, url('/brand/artistri-wordmark-blk.svg')) no-repeat left center / contain;
+            mask: var(--wordmark-src, url('/brand/artistri-wordmark-blk.svg')) no-repeat left center / contain;
+  }
+  /* Orb-flow wordmark — see `apps/web/styles/globals.css` for the
+     full comment. Mint orb (c5) is deliberately large (240%) and
+     high-alpha (0.88) so it's clearly visible mid-animation. */
+  .logo-shimmer {
+    display: inline-block;
+    background-color: hsl(var(--shimmer-c1));
+    background-image:
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c2) / 0.90), transparent 36%),
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c3) / 0.86), transparent 34%),
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c4) / 0.68), transparent 26%),
+      radial-gradient(circle at 50% 50%, hsl(var(--shimmer-c5) / 0.88), transparent 38%),
+      linear-gradient(
+        115deg,
+        hsl(var(--shimmer-c1))  0%,
+        hsl(var(--shimmer-c2)) 28%,
+        hsl(var(--shimmer-c3)) 52%,
+        hsl(var(--shimmer-c5)) 75%,
+        hsl(var(--shimmer-c1)) 100%
+      );
+    background-repeat: no-repeat;
+    background-size: 195% 195%, 210% 210%, 200% 200%, 240% 240%, 260% 260%;
+    background-position: 5% 50%, 82% 38%, 78% 72%, 8% 78%, 0% 50%;
+    animation: logo-orb-flow 6s ease-in-out infinite alternate;
+    -webkit-mask: var(--wordmark-src, url('/brand/artistri-wordmark-blk.svg')) no-repeat center center / contain;
+            mask: var(--wordmark-src, url('/brand/artistri-wordmark-blk.svg')) no-repeat center center / contain;
+  }
+  @keyframes logo-orb-flow {
+    0%   { background-position: 5% 50%, 82% 38%, 78% 72%, 8%  78%, 0%   50%; }
+    50%  { background-position: 50% 40%, 38% 68%, 28% 55%, 62% 48%, 50%  50%; }
+    100% { background-position: 95% 55%, 12% 72%, 18% 28%, 88% 22%, 100% 50%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .logo-shimmer {
+      animation: none;
+      background-position: 50% 40%, 38% 68%, 28% 55%, 62% 48%, 50% 50%;
+    }
+  }
+  .logo-shimmer-still {
+    animation: none !important;
+    background-position: 50% 40%, 38% 68%, 28% 55%, 62% 48%, 50% 50% !important;
+  }
+  .logo-inverse {
+    display: inline-block;
+    background-color: hsl(var(--background));
+    -webkit-mask: var(--wordmark-src, url('/brand/artistri-wordmark-blk.svg')) no-repeat left center / contain;
+            mask: var(--wordmark-src, url('/brand/artistri-wordmark-blk.svg')) no-repeat left center / contain;
+  }
+
+  /* Glass sheen — mirror of `apps/web/styles/globals.css`. */
+  @keyframes glass-sheen {
+    0%, 14%   { transform: translateX(-140%) skewX(-14deg); opacity: 0; }
+    20%       { opacity: 0.30; }
+    58%       { opacity: 0.30; }
+    74%, 100% { transform: translateX(260%) skewX(-14deg); opacity: 0; }
+  }
+  .glass-sheen {
+    background: linear-gradient(
+      90deg,
+      hsl(var(--paper) / 0) 0%,
+      hsl(var(--paper) / 0.85) 50%,
+      hsl(var(--paper) / 0) 100%
+    );
+    width: 32%;
+    filter: blur(12px);
+    animation: glass-sheen 10s ease-in-out 2s infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass-sheen {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  /* Skeleton shimmer — mirror of `apps/web/styles/globals.css`. */
+  @keyframes skeleton-shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  .skeleton-shimmer {
+    background-color: hsl(var(--skeleton-base));
+    background-image: linear-gradient(
+      90deg,
+      hsl(var(--skeleton-base) / 0) 0%,
+      hsl(var(--skeleton-shimmer)) 50%,
+      hsl(var(--skeleton-base) / 0) 100%
+    );
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    animation: skeleton-shimmer 1.8s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton-shimmer {
+      animation: none;
+      background-image: none;
+    }
+  }
+}

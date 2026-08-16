@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec sh "$ROOT/scripts/strip-cursor-coauthor-trailers.sh" "$1"

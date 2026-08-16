@@ -1,0 +1,70 @@
+# Dependencies
+node_modules
+.pnpm-store
+
+# Build artifacts
+dist
+build
+.next
+out
+.expo
+.expo-shared
+.turbo
+*.tsbuildinfo
+
+# Caches
+.cache
+.eslintcache
+.parcel-cache
+
+# Env
+.env
+.env.local
+.env.*.local
+.env.development
+.env.production
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+
+# Test coverage
+coverage
+*.lcov
+
+# Supabase local
+supabase/.branches
+supabase/.temp
+
+# Mobile
+*.ipa
+*.apk
+*.aab
+ios/Pods
+
+# Generated DB types (regenerate locally)
+packages/db/src/database.types.generated.ts
+
+# Local-only secret notes never to commit (DB passwords, keys jotted on disk).
+# These belong in 1Password or your shell env, not in the repo.
+artistri-admin.txt
+*-secrets.txt
+secrets.local
+
+# Admin seed config — contains real credentials for the seed script.
+# Track scripts/admins.example.json instead.
+scripts/admins.json
+
+.vercel
